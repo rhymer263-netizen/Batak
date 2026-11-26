@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2418">
+  <meta name="description" content="Arkadaşlarınla internetten Batak oyna: Normal (İhaleli) ve Gömmeli Batak, oda kur, davet et.">
+  <title>Batak Online</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="conn-banner" class="conn-banner" hidden>Bağlantı koptu, yeniden bağlanılıyor…</div>
+
+  <!-- ============================== LOBİ ============================== -->
+  <section id="view-lobby" class="view lobby" hidden>
+    <header class="lobby-header">
+      <div class="logo"><span class="logo-suits"><b>♠</b><i>♥</i></span> Batak <em>Online</em></div>
+      <button id="btn-name" class="chip" type="button" title="İsmini değiştir">
+        <span class="chip-avatar" id="lbl-avatar"></span><span id="lbl-name"></span><span class="chip-edit">✎</span>
+      </button>
+    </header>
+
+    <main class="lobby-main">
+      <section class="hero">
+        <h1>Arkadaşlarınla masaya otur</h1>
+        <p>Oda kur, linki paylaş, başla. Eksik kişi olursa boş koltuklara bot ekleyebilirsin.</p>
+        <div class="hero-actions">
+          <button id="btn-create" class="btn btn-primary btn-lg" type="button">＋ Oda Kur</button>
+          <form id="form-code" class="code-join" autocomplete="off">
+            <input id="inp-code" maxlength="5" placeholder="ODA KODU" aria-label="Oda kodu" spellcheck="false" autocapitalize="characters">
+            <button class="btn" type="submit">Katıl</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="rooms">
+        <div class="rooms-head">
+          <h2>Açık Odalar <span id="room-count" class="count"></span></h2>
+          <button id="btn-refresh" class="btn btn-ghost btn-sm" type="button" title="Yenile">⟳ Yenile</button>
+        </div>
+        <div id="room-list" class="room-list"></div>
+      </section>
+
+      <section class="modes">
+        <article>
+          <h3>Normal (İhaleli) Batak</h3>
+          <p>4 kişi, 13'er kart. İhaleyi alan kozu seçer ve ilk kartı atar. Söylediğini tutturursan aldığın el kadar puan, tutturamazsan ihale kadar eksi.</p>
+        </article>
+        <article>
+          <h3>Gömmeli Batak</h3>
+          <p>4 kişiyle 12'şer, 3 kişiyle 16'şar kart; 4 kart ortada kapalı. İhaleyi alan ortadaki kartları alır, istediği 4 kartı gömer, sonra kozu seçer.</p>
+        </article>
+        <button class="btn btn-ghost" type="button" data-action="rules">📖 Tüm kurallar</button>
+      </section>
+    </main>
+    <footer class="lobby-footer"><span id="online-info"></span></footer>
+  </section>
+
+  <!-- ============================== MASA ============================== -->
+  <section id="view-room" class="view room" hidden>
+    <header class="topbar">
+      <button id="btn-leave" class="icon-btn" type="button" title="Odadan çık" aria-label="Odadan çık">⟵</button>
+      <div class="room-title">
+        <span id="room-name" class="room-name"></span>
+        <button id="btn-invite" class="code-pill" type="button" title="Davet linkini kopyala"><span id="room-code"></span> 🔗</button>
+      </div>
+      <div id="badges" class="badges"></div>
+      <div class="top-actions">
+        <button class="icon-btn" type="button" data-action="scores" title="Puan tablosu" aria-label="Puan tablosu">📊</button>
+        <button class="icon-btn" type="button" data-action="lastTrick" title="Son el" aria-label="Son el">🕘</button>
+        <button class="icon-btn hide-xs" type="button" data-action="rules" title="Kurallar" aria-label="Kurallar">📖</button>
+        <button id="btn-sound" class="icon-btn" type="button" title="Ses" aria-label="Sesi aç/kapat">🔊</button>
+        <button id="btn-chat" class="icon-btn" type="button" title="Sohbet" aria-label="Sohbet">💬<span id="chat-badge" class="badge-dot" hidden></span></button>
+      </div>
+    </header>
+
+    <div class="table-wrap">
+      <div id="table" class="table">
+        <div class="felt-ring"></div>
+        <div id="seats" class="seats"></div>
+        <div id="trick" class="trick"></div>
+        <div id="center" class="center"></div>
+      </div>
+    </div>
+
+    <div id="hand" class="hand"></div>
+
+    <aside id="chat-panel" class="chat-panel" aria-hidden="true">
+      <div class="chat-head">
+        <strong>Sohbet</strong>
+        <button id="btn-invite2" class="code-pill" type="button" title="Davet linkini kopyala">Davet 🔗</button>
+        <button id="btn-chat-close" class="icon-btn" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div id="chat-list" class="chat-list"></div>
+      <div id="quick" class="quick"></div>
+      <form id="chat-form" class="chat-form" autocomplete="off">
+        <input id="chat-input" maxlength="200" placeholder="Mesaj yaz…" aria-label="Mesaj">
+        <button class="btn btn-primary" type="submit">Gönder</button>
+      </form>
+    </aside>
+  </section>
+
+  <div id="modal-root"></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <noscript>Bu oyun için JavaScript gerekli.</noscript>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

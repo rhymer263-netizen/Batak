@@ -1,0 +1,22 @@
+{
+  "name": "batak-online",
+  "version": "1.0.0",
+  "description": "Arkadaşlarla internetten oynanan Batak: Normal (İhaleli) ve Gömmeli Batak, oda kurmalı, gerçek zamanlı.",
+  "main": "server/index.js",
+  "private": true,
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "socket.io": "^4.8.3"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.3"
+  }
+}
