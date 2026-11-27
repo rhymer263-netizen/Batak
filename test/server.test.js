@@ -198,8 +198,9 @@ test('gömmeli 3 kişi: gömme ve görünürlük', async () => {
       const g = st.game;
       if (g && g.phase === 'bury' && g.bidder === st.me.seat) {
         sawBury = true;
-        assert.equal(g.hand.length, 20);
-        assert.equal(g.kittyCards.length, 4);
+        assert.equal(g.hand.length, 16);
+        assert.ok(g.trump, 'koz gömmeden önce seçilmiş olmalı');
+        assert.equal(g.kittyCards, null);
       }
       if (g && st.me.seat !== null && g.phase === 'playing') {
         assert.ok(g.hand.length <= 16);

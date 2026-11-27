@@ -153,16 +153,23 @@ class BatakGame {
 
   _endBidding() {
     this.contract = this.highestBid;
+    if (this.kozMaca) {
+      this.trump = 'S';
+      this._afterTrump();
+    } else {
+      this.phase = 'trump';
+      this.turn = this.bidder;
+    }
+  }
+
+  /** Gömmeli: koz seçildikten sonra ihaleyi alan elinden kart gömer (yerdekileri görmeden) */
+  _afterTrump() {
     if (this.kittySize > 0) {
-      // Gömmeli: ihaleyi alan yerdeki kartları alır, sonra aynı sayıda kart gömer
-      this.kittyCards = this.kitty.slice();
-      this.hands[this.bidder] = sortHand(this.hands[this.bidder].concat(this.kitty));
-      this.kitty = [];
       this.phase = 'bury';
       this.turn = this.bidder;
-      return;
+    } else {
+      this._startPlay();
     }
-    this._afterBury();
   }
 
   bury(seat, cards) {
@@ -177,19 +184,12 @@ class BatakGame {
     for (const c of cards) {
       if (!isCard(c) || !hand.includes(c)) fail('Seçilen kart elinizde yok');
     }
-    this.hands[seat] = hand.filter((c) => !uniq.has(c));
     this.buried = cards.slice();
-    this._afterBury();
-  }
-
-  _afterBury() {
-    if (this.kozMaca) {
-      this.trump = 'S';
-      this._startPlay();
-    } else {
-      this.phase = 'trump';
-      this.turn = this.bidder;
-    }
+    // Gömdükten sonra yerdeki kartlar ele gelir
+    this.kittyCards = this.kitty.slice();
+    this.hands[seat] = sortHand(hand.filter((c) => !uniq.has(c)).concat(this.kitty));
+    this.kitty = [];
+    this._startPlay();
   }
 
   chooseTrump(seat, suit) {
@@ -197,7 +197,7 @@ class BatakGame {
     if (seat !== this.bidder) fail('Kozu ihaleyi alan seçer');
     if (!SUITS.includes(suit)) fail('Geçersiz koz');
     this.trump = suit;
-    this._startPlay();
+    this._afterTrump();
   }
 
   _startPlay() {

@@ -71,8 +71,8 @@ function noise(game, amplitude) {
 // Simülasyonla ölçülmüş düzeltme: gerçek el ≈ a * tahmin + b  (gömmelide gömü büyük avantaj sağlar)
 const CALIBRATION = {
   normal: { a: 0.96, b: 0.64, margin: 0.3 },
-  gommeli4: { a: 0.7, b: 3.59, margin: 0.75 },
-  gommeli3: { a: 0.76, b: 5.48, margin: 0.85 },
+  gommeli4: { a: 0.7, b: 2.74, margin: 0.8 },
+  gommeli3: { a: 0.86, b: 4.56, margin: 0.9 },
 };
 
 function expectedTricks(game, hand) {
@@ -109,11 +109,11 @@ function forEachCombo(arr, k, fn) {
   }
 }
 
-/** Gömülecek kartları ve planlanan kozu seçer (koz asla gömülmez) */
+/** Gömülecek kartları seçer (koz zaten seçilmiştir, koz gömülmez) */
 function chooseBury(game, seat) {
   const hand = game.hands[seat];
   const k = game.kittySize;
-  const allowed = game.kozMaca ? ['S'] : SUITS;
+  const allowed = game.trump ? [game.trump] : game.kozMaca ? ['S'] : SUITS;
   let best = null;
   for (const t of allowed) {
     let pool = hand.filter((c) => suitOf(c) !== t);
@@ -130,8 +130,6 @@ function chooseBury(game, seat) {
 }
 
 function chooseTrump(game, seat) {
-  const plan = game._botPlan;
-  if (plan && plan.seat === seat && plan.round === game.round) return plan.trump;
   return bestTrumpFor(game.hands[seat], game.n).suit;
 }
 
@@ -260,11 +258,8 @@ function act(game, seat) {
   switch (game.phase) {
     case 'bidding':
       return game.bid(seat, chooseBid(game, seat));
-    case 'bury': {
-      const b = chooseBury(game, seat);
-      game._botPlan = { seat, round: game.round, trump: b.trump };
-      return game.bury(seat, b.cards);
-    }
+    case 'bury':
+      return game.bury(seat, chooseBury(game, seat).cards);
     case 'trump':
       return game.chooseTrump(seat, chooseTrump(game, seat));
     case 'playing':

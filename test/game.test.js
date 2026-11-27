@@ -90,18 +90,20 @@ test('koz maça seçeneğinde koz seçimi atlanır', () => {
   assert.equal(g.trump, 'S');
 });
 
-test('gömmeli: ihaleyi alan gömüyü alır, 4 kart gömer, sonra koz seçer', () => {
+test('gömmeli: ihaleyi alan önce koz seçer, elinden 4 kart gömer, sonra yerdekiler ele gelir', () => {
   const g = newGame({ mode: 'gommeli', players: 4, minBid: 4 });
   const kitty = g.kitty.slice();
   g.bid(1, 5);
   g.bid(2, 'pass');
   g.bid(3, 'pass');
   g.bid(0, 'pass');
+  assert.equal(g.phase, 'trump');
+  assert.throws(() => g.bury(1, g.hands[1].slice(0, 4)), /gömme zamanı değil/);
+  g.chooseTrump(1, 'D');
   assert.equal(g.phase, 'bury');
-  assert.equal(g.hands[1].length, 16);
-  kitty.forEach((c) => assert.ok(g.hands[1].includes(c)));
-  assert.deepEqual(g.viewFor(1).kittyCards.slice().sort(), kitty.slice().sort());
-  assert.equal(g.viewFor(2).kittyCards, null); // başkaları gömüyü görmez
+  assert.equal(g.hands[1].length, 12); // yerdekiler henüz ele gelmedi
+  kitty.forEach((c) => assert.ok(!g.hands[1].includes(c)));
+  assert.equal(g.viewFor(1).kittyCards, null); // gömmeden önce yerdekiler görünmez
 
   const toBury = g.hands[1].slice(0, 4);
   assert.throws(() => g.bury(1, toBury.slice(0, 3)), /4 kart/);
@@ -109,9 +111,12 @@ test('gömmeli: ihaleyi alan gömüyü alır, 4 kart gömer, sonra koz seçer', 
   assert.throws(() => g.bury(1, [...toBury.slice(0, 3), g.hands[2][0]]), /elinizde yok/);
   g.bury(1, toBury);
   assert.equal(g.hands[1].length, 12);
-  assert.equal(g.phase, 'trump');
-  g.chooseTrump(1, 'D');
+  kitty.forEach((c) => assert.ok(g.hands[1].includes(c))); // gömdükten sonra yerdekiler ele geldi
+  toBury.forEach((c) => assert.ok(!g.hands[1].includes(c)));
+  assert.deepEqual(g.viewFor(1).kittyCards.slice().sort(), kitty.slice().sort());
+  assert.equal(g.viewFor(2).kittyCards, null); // başkaları göremez
   assert.equal(g.phase, 'playing');
+  assert.equal(g.turn, 1);
   assert.equal(g.viewFor(0).buried, null);
   assert.deepEqual(g.viewFor(1).buried, toBury);
 });

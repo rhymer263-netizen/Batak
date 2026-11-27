@@ -6,7 +6,7 @@ Arkadaşlarınla internetten oynayabileceğin, **oda kurmalı**, gerçek zamanl�
 ## Özellikler
 
 - **Normal (İhaleli) Batak** — 4 kişi, 13'er kart
-- **Gömmeli Batak** — 4 kişi (12'şer kart) ya da 3 kişi (16'şar kart), ortada 4 kart; ihaleyi alan ortadakileri alıp 4 kart gömer
+- **Gömmeli Batak** — 4 kişi (12'şer kart) ya da 3 kişi (16'şar kart), ortada 4 kart; ihaleyi alan kozu seçip elinden 4 kart gömer, sonra ortadaki kartlar eline gelir
 - **Oda sistemi** — oda kur, davet linkini paylaş (`/oda/KOD`) ya da oda koduyla katıl; şifreli ve gizli (lobide görünmeyen) oda
 - **Bot** — masa dolmadıysa boş koltuklara bot ekle; oyundan çıkanın yerine bot geçer, sonradan gelen arkadaşın bot koltuğunu devralabilir
 - **Oda ayarları** — el sayısı, en düşük ihale, Koz Maça (koz hep maça), hamle süresi
@@ -146,7 +146,8 @@ Oynanamayan bir karta dokunursan nedenini söyler (ör. "Elinde Kupa var, renge 
 
 **Gömmeli Batak**
 - 4 kişiyle 12'şer, 3 kişiyle 16'şar kart dağıtılır; 4 kart ortada kapalı kalır.
-- İhaleyi alan ortadaki 4 kartı eline alır, istediği 4 kartı gömer, sonra kozu seçer.
+- İhaleyi alan önce kozu seçer, sonra elinden istediği 4 kartı gömer (ortadakileri görmeden).
+- Gömdükten sonra ortadaki 4 kart eline gelir ve ilk kartı o atar.
 - Gömülen kartlar oyuna girmez ve el sayılmaz; el sonunda herkese gösterilir.
 
 **Koz Maça** seçeneğinde koz her zaman maçadır, ihaleyi alan koz seçmez.

@@ -1,5 +1,5 @@
 import { $, $$, h, openModal, closeModal, modalOpen, modalDismissible, toast, copyText, genitive, initials } from './ui.js';
-import { SUITS, SUIT, suitOf, cardEl, illegalReason } from './cards.js';
+import { SUITS, SUIT, suitOf, cardEl, cardText, illegalReason } from './cards.js';
 import { sound } from './sound.js';
 
 // =====================================================================
@@ -369,7 +369,7 @@ function openRoomForm(existing) {
     minBidSel.replaceChildren(...opts.map((v) => h('option', { value: v, selected: v === Number(s.minBid) }, String(v))));
     desc.textContent =
       s.mode === 'gommeli'
-        ? `Herkese ${handSize} kart dağıtılır, 4 kart ortada kapalı kalır. İhaleyi alan ortadaki kartları alır, istediği 4 kartı gömer, sonra kozu seçer.`
+        ? `Herkese ${handSize} kart dağıtılır, 4 kart ortada kapalı kalır. İhaleyi alan önce kozu seçer, elinden 4 kart gömer; ortadaki 4 kart gömdükten sonra eline gelir.`
         : 'Herkese 13 kart dağıtılır. İhaleyi alan kozu seçer ve ilk kartı atar.';
   }
   minBidSel.addEventListener('change', () => (s.minBid = Number(minBidSel.value)));
@@ -771,7 +771,7 @@ function renderCenter(st) {
   let node = null;
   if (room.status === 'waiting') node = waitingPanel(st);
   else if (g.phase === 'bidding') node = g.turn === me ? bidPanel(st) : statusLine(`${seatName(g.turn)} ihale veriyor…`);
-  else if (g.phase === 'bury') node = g.turn === me ? buryPanel(st) : statusLine(`${seatName(g.turn)} ortadaki ${g.kittySize} kartı aldı, kart gömüyor…`);
+  else if (g.phase === 'bury') node = g.turn === me ? buryPanel(st) : statusLine(`${seatName(g.turn)} elinden ${g.kittySize} kart gömüyor…`);
   else if (g.phase === 'trump') node = g.turn === me ? trumpPanel(st) : statusLine(`${seatName(g.turn)} koz seçiyor…`);
   else if (g.phase === 'playing' && g.trick.length === 0 && g.trickNo === 0 && g.trump) {
     node = statusLine(h('span.suit', SUIT[g.trump].sym), ` Koz ${SUIT[g.trump].name} · ${g.turn === me ? 'İlk kartı sen at' : seatName(g.turn) + ' başlıyor'}`);
@@ -903,8 +903,8 @@ function buryPanel(st) {
   const btn = h('button.btn.btn-primary#bury-btn', { type: 'button', on: { click: doBury } });
   const panel = h(
     'div.panel',
-    h('h3', `Gömeceğin ${g.kittySize} kartı seç`),
-    h('p', 'Ortadaki kartlar eline eklendi (YENİ işaretli). Gömülen kartlar oyuna girmez ve kimseye el sayılmaz.'),
+    h('h3', `Elinden gömeceğin ${g.kittySize} kartı seç`),
+    h('p', `Koz: ${SUIT[g.trump].sym} ${SUIT[g.trump].name}. Gömdükten sonra ortadaki ${g.kittySize} kart eline gelecek. Gömülen kartlar oyuna girmez ve kimseye el sayılmaz.`),
     h('div.panel-actions', btn)
   );
   updateBuryBtn(btn, g);
@@ -940,7 +940,9 @@ function renderHand(st) {
   if (!playing || !hand.includes(S.touchSel)) S.touchSel = null;
 
   const legal = new Set(playing ? g.legal : []);
-  const kitty = new Set(burying && g.kittyCards ? g.kittyCards : []);
+  // Gömmeli: gömdükten sonra yerden gelen kartlar ilk el boyunca YENİ işaretli görünür
+  const showNew = !!g && g.kittyCards && g.bidder === st.me.seat && ['playing', 'trickEnd'].includes(g.phase) && g.trickNo === 0;
+  const kitty = new Set(showNew ? g.kittyCards : []);
   el.classList.toggle('my-turn', playing);
   el.classList.toggle('selectable', burying);
   el.classList.toggle('no-hand', st.me.seat == null || room.status !== 'playing');
@@ -1124,6 +1126,9 @@ function handleTransitions(st) {
       toast(`${seatName(g.bidder)} ihaleyi ${g.contract} ile aldı`, 'ok');
     }
     if (!p.trump && g.trump) toast(`Koz: ${SUIT[g.trump].sym} ${SUIT[g.trump].name}`, 'ok');
+    if (p.phase === 'bury' && g.phase !== 'bury' && g.bidder === me && g.kittyCards) {
+      toast(`Yerden gelenler: ${g.kittyCards.map(cardText).join('  ')}`, 'ok', 4500);
+    }
     if (p.phase === 'playing' && g.phase === 'trickEnd' && g.trickWinner === me && me != null) sound.win();
   }
 
@@ -1322,7 +1327,8 @@ function showRules() {
       h(
         'ul',
         li('4 kişiyle herkese 12 kart, 3 kişiyle 16 kart dağıtılır; 4 kart ortaya kapalı konur.'),
-        li('İhaleyi alan ortadaki 4 kartı eline alır, sonra istediği 4 kartı gömer ve kozu seçer.'),
+        li('İhaleyi alan önce kozu seçer, sonra elinden istediği 4 kartı gömer (ortadakileri görmeden).'),
+        li('Gömdükten sonra ortadaki 4 kart eline gelir ve oyuna o başlar.'),
         li('Gömülen kartlar oyuna girmez, kimseye el sayılmaz. El sonunda herkese gösterilir.')
       ),
       h('h3', 'Seçenekler'),

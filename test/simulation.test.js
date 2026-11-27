@@ -90,17 +90,19 @@ for (const { name, opts } of configs) {
   });
 }
 
-test('bot gömme hesabı hızlı (3 kişilik 20 kart)', () => {
+test('bot gömme hesabı hızlı ve kozu gömmez (3 kişilik)', () => {
   const g = new BatakGame({ mode: 'gommeli', players: 3, rand: seededRandom(42), firstDealer: 0 });
   g.startRound();
   g.bid(1, 6);
   g.bid(2, 'pass');
   g.bid(0, 'pass');
+  assert.equal(g.phase, 'trump');
+  g.chooseTrump(1, bot.chooseTrump(g, 1));
   assert.equal(g.phase, 'bury');
   const t0 = process.hrtime.bigint();
   const b = bot.chooseBury(g, 1);
   const ms = Number(process.hrtime.bigint() - t0) / 1e6;
   assert.equal(b.cards.length, 4);
-  assert.ok(b.cards.every((c) => suitOf(c) !== b.trump));
+  assert.ok(b.cards.every((c) => suitOf(c) !== g.trump));
   assert.ok(ms < 500, `gömme hesabı ${ms}ms sürdü`);
 });
